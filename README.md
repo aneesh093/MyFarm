@@ -42,13 +42,27 @@ You need **Node.js 20 or newer** and **Docker Desktop** (running) on your Mac.
 
    Open http://localhost:3000. You should see four sample products.
 
+## Farm admin
+
+Open http://localhost:3000/admin/login and sign in with the local test account:
+
+- Email: `admin@myfarm.local`
+- Password: `myfarm-admin`
+
+From there you can add products with photos, hide or delete them, and add harvest batches (harvest date, quantity, delivery window). Customers only see products marked "Show to customers", and only harvests that still have quantity left.
+
+This test account is created by `npm run db:reset` and exists only on your Mac.
+
+## Database tools
+
 Database admin screen (Supabase Studio): http://127.0.0.1:54323
 
 Stop the database when you're done: `npm run db:stop`
 
 ## Project layout
 
-- `src/app` – pages
+- `src/app` – pages (`/` shop, `/products/[id]` product page, `/admin` farm admin)
+- `src/components` – shared UI pieces
 - `src/lib` – Supabase client and helpers
 - `supabase/migrations` – database tables
 - `supabase/seed.sql` – sample data for local testing
