@@ -1,14 +1,18 @@
-import Link from "next/link";
 import { ProductForm } from "@/components/admin/product-form";
+import { PageHeader } from "@/components/admin/page-header";
+
+// Admin pages check the login on every visit, so navigation isn't expected to be instant.
+export const instant = false;
 
 export default function NewProductPage() {
   return (
     <>
-      <Link href="/admin" className="text-sm text-zinc-600 hover:text-zinc-900">← All products</Link>
-      <h1 className="mb-4 mt-2 text-2xl font-semibold text-zinc-900">Add product</h1>
-      <div className="rounded-xl border border-zinc-200 bg-white p-4">
-        <ProductForm />
-      </div>
+      <PageHeader
+        title="Add product"
+        subtitle="After saving, you can add harvest batches for customers to book."
+        back={{ href: "/admin", label: "All products" }}
+      />
+      <ProductForm cancelHref="/admin" />
     </>
   );
 }

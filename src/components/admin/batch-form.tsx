@@ -11,10 +11,10 @@ export function BatchForm({ productId, unit, batch }: { productId: string; unit:
   const prefix = batch ? `b-${batch.id}-` : "new-";
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="product_id" value={productId} />
       {batch && <input type="hidden" name="batch_id" value={batch.id} />}
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor={`${prefix}harvest`} className={labelClass}>Harvest date</label>
           <input id={`${prefix}harvest`} name="expected_harvest_date" type="date" required defaultValue={batch?.expected_harvest_date} className={inputClass} />

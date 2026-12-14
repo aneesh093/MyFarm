@@ -1,33 +1,46 @@
 import Link from "next/link";
 import { formatDate, formatRupees } from "@/lib/format";
 import { bookableBatches, type ProductWithBatches } from "@/lib/types";
+import { ProductImage } from "./product-image";
 
 export function ProductCard({ product }: { product: ProductWithBatches }) {
   const next = bookableBatches(product.harvest_batches)[0];
+  const left = next ? next.quantity_available - next.quantity_booked : 0;
+
   return (
     <Link
       href={`/products/${product.id}`}
-      className="block overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
     >
-      {product.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={product.image_url} alt={product.name} className="h-40 w-full object-cover" />
-      ) : (
-        <div className="flex h-40 items-center justify-center bg-green-50 text-4xl" aria-hidden>🌱</div>
-      )}
-      <div className="p-4">
-        <p className="text-xs uppercase tracking-wide text-green-700">{product.category}</p>
-        <h2 className="text-lg font-semibold text-zinc-900">{product.name}</h2>
-        <p className="text-zinc-900">
-          {formatRupees(product.price_paise)} <span className="text-zinc-500">/ {product.unit}</span>
-        </p>
-        {next ? (
-          <p className="mt-2 text-sm text-zinc-700">
-            Delivery {formatDate(next.delivery_window_start)} to {formatDate(next.delivery_window_end)}
+      <div className="relative">
+        <ProductImage product={product} className="aspect-[4/3] w-full transition duration-300 group-hover:scale-[1.03]" />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium capitalize text-leaf-800 shadow-sm">
+          {product.category}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-display text-xl font-semibold text-stone-900">{product.name}</h2>
+          <p className="shrink-0 text-right">
+            <span className="text-lg font-semibold text-leaf-800">{formatRupees(product.price_paise)}</span>
+            <span className="block text-xs text-stone-500">per {product.unit}</span>
           </p>
-        ) : (
-          <p className="mt-2 text-sm text-zinc-500">Next harvest coming soon</p>
+        </div>
+        {product.organic_note && (
+          <p className="mt-2 line-clamp-2 text-sm text-stone-600">{product.organic_note}</p>
         )}
+        <div className="mt-auto pt-4">
+          {next ? (
+            <p className="flex items-center justify-between rounded-xl bg-leaf-50 px-3 py-2 text-sm text-leaf-800">
+              <span>
+                Delivery {formatDate(next.delivery_window_start)} – {formatDate(next.delivery_window_end)}
+              </span>
+              <span className="text-xs text-leaf-700">{left} {product.unit} left</span>
+            </p>
+          ) : (
+            <p className="rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-500">Next harvest coming soon</p>
+          )}
+        </div>
       </div>
     </Link>
   );
