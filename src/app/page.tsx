@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, type ProductWithBatches } from "@/lib/types";
-import { SiteHeader } from "@/components/shop/site-header";
+import { SiteFooter, SiteHeader } from "@/components/shop/site-header";
+import { Hero } from "@/components/shop/hero";
 import { ProductCard } from "@/components/shop/product-card";
 
 async function ProductList({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
@@ -24,7 +25,7 @@ async function ProductList({ searchParams }: { searchParams: Promise<{ category?
       </nav>
 
       {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
           <p className="font-semibold">Could not load products from the database.</p>
           <p className="mt-1 text-sm">
             Check that Supabase is running (<code>npm run db:start</code>) and that .env.local has the right
@@ -33,9 +34,13 @@ async function ProductList({ searchParams }: { searchParams: Promise<{ category?
         </div>
       )}
 
-      {products && products.length === 0 && <p className="text-zinc-600">No products here yet.</p>}
+      {products && products.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-stone-600">
+          Nothing in this category yet. Check back after the next harvest.
+        </p>
+      )}
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {products?.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />
@@ -51,8 +56,10 @@ function CategoryLink({ href, label, selected }: { href: string; label: string; 
     <Link
       href={href}
       aria-current={selected ? "page" : undefined}
-      className={`rounded-full border px-3 py-1 ${
-        selected ? "border-green-700 bg-green-700 text-white" : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
+      className={`rounded-full border px-4 py-1.5 font-medium transition ${
+        selected
+          ? "border-leaf-700 bg-leaf-700 text-white shadow-sm"
+          : "border-stone-300 bg-white text-stone-700 hover:border-leaf-500 hover:text-leaf-800"
       }`}
     >
       {label}
@@ -62,11 +69,26 @@ function CategoryLink({ href, label, selected }: { href: string; label: string; 
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8">
+    <>
       <SiteHeader />
-      <Suspense fallback={<p className="text-zinc-500">Loading products…</p>}>
-        <ProductList searchParams={searchParams as Promise<{ category?: string }>} />
-      </Suspense>
-    </main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+        <Hero />
+        <h2 className="mb-4 mt-10 font-display text-2xl font-semibold text-stone-900">Open for pre-booking</h2>
+        <Suspense fallback={<ProductGridSkeleton />}>
+          <ProductList searchParams={searchParams as Promise<{ category?: string }>} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+function ProductGridSkeleton() {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading products">
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="h-80 animate-pulse rounded-2xl bg-white/70" />
+      ))}
+    </ul>
   );
 }

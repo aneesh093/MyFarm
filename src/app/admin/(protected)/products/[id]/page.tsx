@@ -7,8 +7,9 @@ import type { ProductWithBatches } from "@/lib/types";
 import { ProductForm } from "@/components/admin/product-form";
 import { BatchForm } from "@/components/admin/batch-form";
 import { Notice } from "@/components/admin/form-message";
+import { PageHeader } from "@/components/admin/page-header";
 import { deleteBatch, deleteProduct } from "@/app/admin/actions";
-import { dangerButtonClass } from "@/components/ui";
+import { cardClass, dangerButtonClass, secondaryButtonClass } from "@/components/ui";
 
 async function EditProduct({
   params,
@@ -30,58 +31,68 @@ async function EditProduct({
 
   return (
     <>
+      <PageHeader
+        title={product.name}
+        subtitle={product.is_active ? "Shown in the shop" : "Hidden from the shop"}
+        back={{ href: "/admin", label: "All products" }}
+        actions={
+          <Link href={`/products/${product.id}`} className={secondaryButtonClass}>View as customer</Link>
+        }
+      />
       <Notice text={notice} />
-      <div className="mb-4 flex items-start gap-4">
-        {product.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image_url} alt={product.name} className="h-20 w-20 rounded-lg object-cover" />
-        )}
-        <div>
-          <h1 className="text-2xl font-semibold text-zinc-900">{product.name}</h1>
-          <Link href={`/products/${product.id}`} className="text-sm text-green-800 hover:underline">
-            View as customer
-          </Link>
-        </div>
-      </div>
 
-      <section className="mb-8 rounded-xl border border-zinc-200 bg-white p-4">
-        <ProductForm product={product} />
-      </section>
+      {product.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={product.image_url} alt={product.name} className="mb-6 h-28 w-28 rounded-2xl object-cover shadow-sm" />
+      )}
 
-      <section className="mb-8">
-        <h2 className="mb-1 text-lg font-semibold text-zinc-900">Harvest batches</h2>
-        <p className="mb-4 text-sm text-zinc-600">
+      <ProductForm product={product} cancelHref="/admin" />
+
+      <section className="mt-10">
+        <h2 className="font-display text-2xl font-semibold text-stone-900">Harvest batches</h2>
+        <p className="mb-4 mt-1 text-stone-600">
           Each batch is one harvest customers can pre-book from, with its quantity and delivery window.
         </p>
 
         <div className="space-y-4">
-          {product.harvest_batches.map((batch) => (
-            <div key={batch.id} className="rounded-xl border border-zinc-200 bg-white p-4">
-              <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="text-zinc-700">
-                  Harvest {formatDate(batch.expected_harvest_date)} · {batch.quantity_booked} of{" "}
-                  {batch.quantity_available} {product.unit} booked
-                </span>
-                <form action={deleteBatch}>
-                  <input type="hidden" name="product_id" value={product.id} />
-                  <input type="hidden" name="batch_id" value={batch.id} />
-                  <button type="submit" className={dangerButtonClass}>Delete</button>
-                </form>
+          {product.harvest_batches.map((batch) => {
+            const pct = Math.min(100, Math.round((batch.quantity_booked / batch.quantity_available) * 100));
+            return (
+              <div key={batch.id} className={`${cardClass} p-5`}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-medium text-stone-900">Harvest on {formatDate(batch.expected_harvest_date)}</p>
+                    <p className="text-sm text-stone-500">
+                      {batch.quantity_booked} of {batch.quantity_available} {product.unit} booked
+                    </p>
+                    <div className="mt-2 h-1.5 w-48 overflow-hidden rounded-full bg-stone-100">
+                      <div className="h-full rounded-full bg-leaf-500" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                  <form action={deleteBatch}>
+                    <input type="hidden" name="product_id" value={product.id} />
+                    <input type="hidden" name="batch_id" value={batch.id} />
+                    <button type="submit" className={dangerButtonClass}>Delete batch</button>
+                  </form>
+                </div>
+                <BatchForm productId={product.id} unit={product.unit} batch={batch} />
               </div>
-              <BatchForm productId={product.id} unit={product.unit} batch={batch} />
-            </div>
-          ))}
+            );
+          })}
 
-          <div className="rounded-xl border border-dashed border-green-400 bg-green-50/40 p-4">
-            <h3 className="mb-3 font-medium text-zinc-900">Add a harvest batch</h3>
+          <div className="rounded-2xl border-2 border-dashed border-leaf-200 bg-leaf-50/50 p-5">
+            <h3 className="mb-4 font-semibold text-leaf-900">Add a harvest batch</h3>
             <BatchForm productId={product.id} unit={product.unit} />
           </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-red-200 bg-white p-4">
-        <h2 className="font-semibold text-zinc-900">Delete product</h2>
-        <p className="mb-3 text-sm text-zinc-600">This removes the product and all its harvest batches.</p>
+      <section className="mt-10 rounded-2xl border border-red-200 bg-white p-5">
+        <h2 className="font-semibold text-stone-900">Delete product</h2>
+        <p className="mb-4 mt-1 text-sm text-stone-600">
+          This removes the product and all its harvest batches. To keep it but stop selling, untick
+          &quot;Show to customers&quot; instead.
+        </p>
         <form action={deleteProduct}>
           <input type="hidden" name="id" value={product.id} />
           <button type="submit" className={dangerButtonClass}>Delete {product.name}</button>
@@ -91,15 +102,13 @@ async function EditProduct({
   );
 }
 
+// Admin pages check the login on every visit, so navigation isn't expected to be instant.
+export const instant = false;
+
 export default function EditProductPage({ params, searchParams }: PageProps<"/admin/products/[id]">) {
   return (
-    <>
-      <Link href="/admin" className="text-sm text-zinc-600 hover:text-zinc-900">← All products</Link>
-      <div className="mt-2">
-        <Suspense fallback={<p className="text-zinc-500">Loading product…</p>}>
-          <EditProduct params={params} searchParams={searchParams as Promise<{ notice?: string }>} />
-        </Suspense>
-      </div>
-    </>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white/70" />}>
+      <EditProduct params={params} searchParams={searchParams as Promise<{ notice?: string }>} />
+    </Suspense>
   );
 }

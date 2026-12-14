@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { formatRupees } from "@/lib/format";
 import { bookableBatches, type ProductWithBatches } from "@/lib/types";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 import { Notice } from "@/components/admin/form-message";
+import { PageHeader } from "@/components/admin/page-header";
+import { ProductImage } from "@/components/shop/product-image";
 
 async function ProductTable({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { notice } = await searchParams;
@@ -21,53 +23,62 @@ async function ProductTable({ searchParams }: { searchParams: Promise<{ notice?:
     <>
       <Notice text={notice} />
       {products.length === 0 ? (
-        <p className="text-zinc-600">No products yet. Add your first one.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 text-zinc-600">
-              <tr>
-                <th className="px-4 py-2 font-medium">Product</th>
-                <th className="px-4 py-2 font-medium">Price</th>
-                <th className="px-4 py-2 font-medium">Open batches</th>
-                <th className="px-4 py-2 font-medium">Shown</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => {
-                const open = bookableBatches(p.harvest_batches);
-                return (
-                  <tr key={p.id} className="border-t border-zinc-100">
-                    <td className="px-4 py-2">
-                      <Link href={`/admin/products/${p.id}`} className="font-medium text-green-800 hover:underline">
-                        {p.name}
-                      </Link>
-                      <span className="ml-2 text-xs text-zinc-500">{p.category}</span>
-                    </td>
-                    <td className="px-4 py-2">{formatRupees(p.price_paise)} / {p.unit}</td>
-                    <td className="px-4 py-2">
-                      {open.length === 0 ? <span className="text-amber-700">None</span> : open.length}
-                    </td>
-                    <td className="px-4 py-2">{p.is_active ? "Yes" : <span className="text-zinc-500">Hidden</span>}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className={`${cardClass} p-10 text-center`}>
+          <p className="font-medium text-stone-800">No products yet</p>
+          <p className="mt-1 text-sm text-stone-500">Add your first product to start taking pre-bookings.</p>
+          <Link href="/admin/products/new" className={`${buttonClass} mt-4`}>Add product</Link>
         </div>
+      ) : (
+        <ul className={`${cardClass} divide-y divide-stone-100`}>
+          {products.map((p) => {
+            const open = bookableBatches(p.harvest_batches);
+            return (
+              <li key={p.id}>
+                <Link href={`/admin/products/${p.id}`} className="flex items-center gap-4 p-4 transition hover:bg-stone-50">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+                    <ProductImage product={p} className="h-14 w-14" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-stone-900">{p.name}</p>
+                    <p className="text-sm capitalize text-stone-500">
+                      {p.category} · {formatRupees(p.price_paise)} / {p.unit}
+                    </p>
+                  </div>
+                  <div className="hidden flex-col items-end gap-1 text-xs sm:flex">
+                    {open.length === 0 ? (
+                      <span className="rounded-full bg-harvest/15 px-2.5 py-1 font-medium text-soil">No open harvest</span>
+                    ) : (
+                      <span className="rounded-full bg-leaf-50 px-2.5 py-1 font-medium text-leaf-800">
+                        {open.length} open {open.length === 1 ? "harvest" : "harvests"}
+                      </span>
+                    )}
+                    {!p.is_active && (
+                      <span className="rounded-full bg-stone-100 px-2.5 py-1 font-medium text-stone-600">Hidden</span>
+                    )}
+                  </div>
+                  <span className="text-stone-400" aria-hidden>›</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </>
   );
 }
 
+// Admin pages check the login on every visit, so navigation isn't expected to be instant.
+export const instant = false;
+
 export default function AdminHome({ searchParams }: PageProps<"/admin">) {
   return (
     <>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-zinc-900">Products</h1>
-        <Link href="/admin/products/new" className={buttonClass}>Add product</Link>
-      </div>
-      <Suspense fallback={<p className="text-zinc-500">Loading products…</p>}>
+      <PageHeader
+        title="Products"
+        subtitle="Everything listed in your shop."
+        actions={<Link href="/admin/products/new" className={buttonClass}>+ Add product</Link>}
+      />
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-white/70" />}>
         <ProductTable searchParams={searchParams as Promise<{ notice?: string }>} />
       </Suspense>
     </>
