@@ -1,7 +1,9 @@
 -- Sample data for local testing. Replace with real products later.
 
-insert into public.settings (delivery_pincodes, delivery_charge_paise, minimum_order_paise)
-values ('{}', 0, 0);
+insert into public.settings (id, delivery_pincodes, delivery_charge_paise, minimum_order_paise)
+values (true, '{}', 0, 0)
+on conflict (id) do update set delivery_pincodes = excluded.delivery_pincodes,
+  delivery_charge_paise = excluded.delivery_charge_paise, minimum_order_paise = excluded.minimum_order_paise;
 
 with p as (
   insert into public.products (name, category, description, organic_note, price_paise, unit)

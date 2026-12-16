@@ -198,3 +198,46 @@ export async function deleteBatch(formData: FormData) {
     : "Harvest batch deleted.";
   redirect(`/admin/products/${productId}?notice=${encodeURIComponent(notice)}`);
 }
+
+// ---------- Orders ----------
+
+export async function updateOrder(formData: FormData) {
+  const supabase = await adminClient();
+  const id = text(formData, "id");
+  const status = text(formData, "status") || null;
+  const payment = text(formData, "payment_status") || null;
+  const { error } = await supabase.rpc("admin_update_order", {
+    p_id: id,
+    p_status: status,
+    p_payment_status: payment,
+  });
+  const notice = error ? error.message : "Order updated.";
+  redirect(`/admin/orders/${id}?notice=${encodeURIComponent(notice)}`);
+}
+
+// ---------- Delivery settings ----------
+
+export async function updateSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await adminClient();
+  const pincodes = text(formData, "pincodes")
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  const bad = pincodes.find((p) => !/^[1-9][0-9]{5}$/.test(p));
+  if (bad) return { error: `"${bad}" isn't a valid 6-digit PIN code.` };
+
+  const charge = Number(text(formData, "delivery_charge") || "0");
+  const minimum = Number(text(formData, "minimum_order") || "0");
+  if (!Number.isFinite(charge) || charge < 0) return { error: "Please enter a valid delivery charge." };
+  if (!Number.isFinite(minimum) || minimum < 0) return { error: "Please enter a valid minimum order." };
+
+  const { error } = await supabase
+    .from("settings")
+    .update({
+      delivery_pincodes: [...new Set(pincodes)],
+      delivery_charge_paise: Math.round(charge * 100),
+      minimum_order_paise: Math.round(minimum * 100),
+    })
+    .eq("id", true);
+  if (error) return { error: `Could not save settings: ${error.message}` };
+  return { message: "Settings saved." };
+}

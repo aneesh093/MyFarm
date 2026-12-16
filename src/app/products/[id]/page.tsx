@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatRupees } from "@/lib/format";
+import { formatRupees } from "@/lib/format";
 import { bookableBatches, type ProductWithBatches } from "@/lib/types";
 import { SiteFooter, SiteHeader } from "@/components/shop/site-header";
 import { ProductImage } from "@/components/shop/product-image";
+import { AddToCart } from "@/components/cart/add-to-cart";
 
 async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +23,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <article className="grid gap-8 md:grid-cols-2">
-      <div className="overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-sm">
+      <div className="self-start overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-sm">
         <ProductImage product={product} className="aspect-square w-full" />
       </div>
 
@@ -50,32 +51,14 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
           </div>
         )}
 
-        <h2 className="mt-8 font-display text-xl font-semibold text-stone-900">Upcoming harvests</h2>
         {batches.length === 0 ? (
-          <p className="mt-3 rounded-2xl bg-stone-100 p-4 text-stone-600">
+          <p className="mt-8 rounded-2xl bg-stone-100 p-4 text-stone-600">
             No harvest open for booking right now. Check back soon.
           </p>
         ) : (
-          <ul className="mt-3 space-y-3">
-            {batches.map((b) => (
-              <li key={b.id} className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-                <div>
-                  <p className="font-medium text-stone-900">
-                    Delivery {formatDate(b.delivery_window_start)} – {formatDate(b.delivery_window_end)}
-                  </p>
-                  <p className="text-sm text-stone-500">Harvested on {formatDate(b.expected_harvest_date)}</p>
-                </div>
-                <span className="rounded-full bg-leaf-50 px-3 py-1 text-sm font-medium text-leaf-800">
-                  {b.quantity_available - b.quantity_booked} {product.unit} left
-                </span>
-              </li>
-            ))}
-          </ul>
+          <AddToCart product={product} batches={batches} />
         )}
-
-        <p className="mt-6 rounded-2xl border border-dashed border-harvest/60 bg-harvest/10 p-4 text-sm text-soil">
-          Pre-booking opens in the next update.
-        </p>
+        <p className="mt-4 text-sm text-stone-500">Pay in cash or UPI when it&apos;s delivered.</p>
       </div>
     </article>
   );
