@@ -41,3 +41,47 @@ export function bookableBatches(batches: HarvestBatch[]): HarvestBatch[] {
     .filter((b) => b.delivery_window_end >= today && b.quantity_available - b.quantity_booked > 0)
     .sort((a, b) => a.delivery_window_start.localeCompare(b.delivery_window_start));
 }
+
+export const ORDER_STATUSES = ["booked", "confirmed", "packed", "out_for_delivery", "delivered", "cancelled"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const STATUS_LABELS: Record<OrderStatus, string> = {
+  booked: "Booked",
+  confirmed: "Confirmed",
+  packed: "Packed",
+  out_for_delivery: "Out for delivery",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
+
+export type OrderItem = {
+  id: string;
+  product_id: string;
+  product_name: string;
+  image_url: string | null;
+  unit: string;
+  quantity: number;
+  price_paise: number;
+};
+
+export type Order = {
+  id: string;
+  order_number: number;
+  customer_name: string;
+  customer_phone: string;
+  address_line1: string;
+  address_line2: string | null;
+  city: string;
+  pincode: string;
+  notes: string | null;
+  delivery_window_start: string;
+  delivery_window_end: string;
+  payment_method: "cod" | "online";
+  payment_status: "pending" | "paid" | "refunded";
+  status: OrderStatus;
+  subtotal_paise: number;
+  delivery_charge_paise: number;
+  total_paise: number;
+  created_at: string;
+  items: OrderItem[];
+};

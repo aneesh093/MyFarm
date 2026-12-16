@@ -24,17 +24,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-stone-200/70 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
           <Logo href="/admin" suffix="Admin" />
-          <nav className="flex items-center gap-1 text-sm font-medium">
-            <Link href="/admin" className="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">Products</Link>
-            <Link href="/" className="rounded-lg px-3 py-2 text-stone-700 hover:bg-stone-100">View shop</Link>
-            <form action={signOut}>
-              <button type="submit" className="rounded-lg px-3 py-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800">
-                Sign out
-              </button>
-            </form>
+          <nav className="order-3 -mx-2.5 flex w-full items-center gap-0.5 overflow-x-auto whitespace-nowrap text-sm font-medium sm:order-2 sm:mx-0 sm:w-auto sm:gap-1">
+            <Link href="/admin/orders" className="rounded-lg px-2.5 py-2 text-stone-700 hover:bg-stone-100 sm:px-3">Orders</Link>
+            <Link href="/admin" className="rounded-lg px-2.5 py-2 text-stone-700 hover:bg-stone-100 sm:px-3">Products</Link>
+            <Link href="/admin/reports" className="rounded-lg px-2.5 py-2 text-stone-700 hover:bg-stone-100 sm:px-3">Reports</Link>
+            <Link href="/admin/settings" className="rounded-lg px-2.5 py-2 text-stone-700 hover:bg-stone-100 sm:px-3">Delivery</Link>
+            <Link href="/" className="hidden rounded-lg px-2.5 py-2 text-stone-700 hover:bg-stone-100 sm:block sm:px-3">View shop</Link>
           </nav>
+          <form action={signOut} className="order-2 sm:order-3">
+            <button type="submit" className="rounded-lg px-3 py-2 text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800">
+              Sign out
+            </button>
+          </form>
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
